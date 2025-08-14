@@ -83,7 +83,7 @@ const GeekLayout = () => {
           ></Menu>
         </Sider>
         <Layout className='layout-content' style={{ padding: 20 }}>
-          内容
+          
           <Outlet />
         </Layout>
       </Layout>
