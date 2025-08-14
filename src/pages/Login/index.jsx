@@ -1,10 +1,24 @@
 import './index.scss'
 import { Card, Form, Input, Button } from 'antd'
 import logo from '@/assets/logo.png'
-
+import { LoginApi } from '@/apis/login'
+import useUserinfoStore from '@/store/user'
+import { useNavigate } from 'react-router-dom'
 const Login = () => {
-  const onFinish = (values) => {
-    console.log(values)
+  const { token, setToken } = useUserinfoStore()
+  const navigate = useNavigate()
+  const onFinish = async (formdata) => {
+    const {
+      data: {
+        data: { token },
+      },
+    } = await LoginApi({
+      mobile: formdata.username,
+      code: formdata.password,
+    })
+    setToken(token)
+    console.log(useUserinfoStore.getState())
+    navigate('/')
   }
   const formRules = {
     username: [

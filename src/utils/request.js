@@ -2,7 +2,7 @@ import axios from 'axios'
 
 import useUserinfoStore from '@/store/user'
 const http = axios.create({
-  baseURL: 'http://geek.itheima.net/v1_0',
+  baseURL: 'http://geek.itheima.net',
   timeout: 5000,
 })
 // 添加请求拦截器

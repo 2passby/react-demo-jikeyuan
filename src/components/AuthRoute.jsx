@@ -1,4 +1,4 @@
-import { useUserinfoStore } from '@/store/user'
+import useUserinfoStore from '@/store/user'
 import { Navigate } from 'react-router-dom'
 
 const AuthRoute = ({ children }) => {
@@ -6,7 +6,7 @@ const AuthRoute = ({ children }) => {
   if (!token) {
     return <Navigate to='/login' replace />
   }
-  return children
+  return <>{children}</>
 }
 
 export default AuthRoute
