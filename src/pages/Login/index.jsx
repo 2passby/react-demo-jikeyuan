@@ -18,7 +18,7 @@ const Login = () => {
     })
     setToken(token)
     console.log(useUserinfoStore.getState())
-    navigate('/')
+    navigate('/home')
   }
   const formRules = {
     username: [
