@@ -1,4 +1,4 @@
-import useUserinfoStore from '@/store/user'
+import useUserinfoStore from '@/store/user.js'
 import { Navigate } from 'react-router-dom'
 
 const AuthRoute = ({ children }) => {

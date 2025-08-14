@@ -8,97 +8,149 @@ import {
   Upload,
   Space,
   Select,
-  message
+  message,
 } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import './index.scss'
 import { getChannelList } from '@/apis/channel'
-import { useEffect,useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
 import { publishArticle } from '@/apis/article'
 const { Option } = Select
 
 const Publish = () => {
-  const [channelList,setChannelList] = useState([])
-  useEffect(()=>{
-    const getchannelInfo = async ()=>{
-        const res = await getChannelList()
-        console.log('channel',res)
-        setChannelList(res.data.channels)
+  const [channelList, setChannelList] = useState([])
+  const [type, setType] = useState(0)
+  const [imagesList, setImagesList] = useState([])
+  const [fileList, setFileList] = useState([])
+  let cacheList = useRef([])
+  useEffect(() => {
+    const getchannelInfo = async () => {
+      const res = await getChannelList()
+      console.log('channel', res)
+      setChannelList(res.data.channels)
     }
     getchannelInfo()
-  },[])
-  const submitForm =  async (value)=>{
-    const {channel_id,content,title} = value
-   try{
-     const res = await publishArticle({
-      title,
-      content,
-      channel_id,
-      cover:{
-        type:0,
-        images:[]
-      },
-    })
-    message.success('发布成功')
-   }catch(err){
-    message.error(err.message)
-   }
+  }, [])
+  const submitForm = async (value) => {
+    const { channel_id, content, title } = value
+    try {
+      await publishArticle({
+        title,
+        content,
+        channel_id,
+        cover: {
+          type: type,
+          images: imagesList,
+        },
+      })
+      message.success('发布成功')
+    } catch (err) {
+      message.error(err.message)
+    }
+  }
+  const changeType = (e) => {
+    console.log('cacheList', cacheList.current)
+    if (e.target.value === 1) {
+      const list = cacheList.current[0] ? [cacheList.current[0]] : []
+      setFileList(list)
+    } else {
+      setFileList(cacheList.current)
+    }
 
-   
+    setType(e.target.value)
+  }
+  const onUploadChange = (info) => {
+    setFileList(info.fileList)
+    cacheList.current = info.fileList
+    console.log('cacheList', cacheList.current)
+    if (info.file.status === 'done') {
+      // console.log('info', info)
+      const newimgs = info.fileList.map((item) => item.response.data.url)
 
+      setImagesList(newimgs)
+      // console.log('上传成功', newimgs)
+    }
   }
   return (
-    <div className="publish">
+    <div className='publish'>
       <Card
         title={
-          <Breadcrumb items={[
-            { title: <Link to={'/'}>首页</Link> },
-            { title: '发布文章' },
-          ]}
+          <Breadcrumb
+            items={[
+              { title: <Link to={'/'}>首页</Link> },
+              { title: '发布文章' },
+            ]}
           />
         }
       >
         <Form
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 16 }}
-          initialValues={{ type: 1 }}
+          initialValues={{ type: 0 }}
           onFinish={submitForm}
         >
           <Form.Item
-            label="标题"
-            name="title"
+            label='标题'
+            name='title'
             rules={[{ required: true, message: '请输入文章标题' }]}
           >
-            <Input placeholder="请输入文章标题" style={{ width: 400 }} />
+            <Input placeholder='请输入文章标题' style={{ width: 400 }} />
           </Form.Item>
           <Form.Item
-            label="频道"
-            name="channel_id"
+            label='频道'
+            name='channel_id'
             rules={[{ required: true, message: '请选择文章频道' }]}
           >
-            <Select placeholder="请选择文章频道" style={{ width: 400 }}>
-              {channelList.map((item)=><Option key={item.id} value={item.id}>{item.name}</Option>)}
+            <Select placeholder='请选择文章频道' style={{ width: 400 }}>
+              {channelList.map((item) => (
+                <Option key={item.id} value={item.id}>
+                  {item.name}
+                </Option>
+              ))}
             </Select>
           </Form.Item>
+          <Form.Item label='封面'>
+            <Form.Item name='type'>
+              <Radio.Group onChange={changeType}>
+                <Radio value={1}>单图</Radio>
+                <Radio value={3}>三图</Radio>
+                <Radio value={0}>无图</Radio>
+              </Radio.Group>
+            </Form.Item>
+            {type > 0 && (
+              <Upload
+                listType='picture-card'
+                showUploadList
+                fileList={fileList}
+                name='image'
+                action={'http://geek.itheima.net/v1_0/upload'}
+                onChange={onUploadChange}
+                maxCount={type}
+              >
+                <div style={{ marginTop: 8 }}>
+                  <PlusOutlined />
+                </div>
+              </Upload>
+            )}
+          </Form.Item>
           <Form.Item
-            label="内容"
-            name="content"
+            label='内容'
+            name='content'
             rules={[{ required: true, message: '请输入文章内容' }]}
           >
-          <ReactQuill
-          className="publish-quill"
-          theme="snow"
-          placeholder="请输入文章内容"
-        />
-
+            <ReactQuill
+              className='publish-quill'
+              theme='snow'
+              placeholder='请输入文章内容'
+            />
           </Form.Item>
 
           <Form.Item wrapperCol={{ offset: 4 }}>
             <Space>
-              <Button size="large" type="primary" htmlType="submit">
+              <Button size='large' type='primary' htmlType='submit'>
                 发布文章
               </Button>
             </Space>
