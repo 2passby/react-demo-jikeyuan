@@ -7,7 +7,8 @@ import {
   Input,
   Upload,
   Space,
-  Select
+  Select,
+  message
 } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
@@ -16,6 +17,7 @@ import { getChannelList } from '@/apis/channel'
 import { useEffect,useState } from 'react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
+import { publishArticle } from '@/apis/article'
 const { Option } = Select
 
 const Publish = () => {
@@ -28,6 +30,26 @@ const Publish = () => {
     }
     getchannelInfo()
   },[])
+  const submitForm =  async (value)=>{
+    const {channel_id,content,title} = value
+   try{
+     const res = await publishArticle({
+      title,
+      content,
+      channel_id,
+      cover:{
+        type:0,
+        images:[]
+      },
+    })
+    message.success('发布成功')
+   }catch(err){
+    message.error(err.message)
+   }
+
+   
+
+  }
   return (
     <div className="publish">
       <Card
@@ -43,6 +65,7 @@ const Publish = () => {
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 16 }}
           initialValues={{ type: 1 }}
+          onFinish={submitForm}
         >
           <Form.Item
             label="标题"
