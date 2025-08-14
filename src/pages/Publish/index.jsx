@@ -26,6 +26,7 @@ const Publish = () => {
   const [imagesList, setImagesList] = useState([])
   const [fileList, setFileList] = useState([])
   let cacheList = useRef([])
+  let articleRef = useRef(null)
   useEffect(() => {
     const getchannelInfo = async () => {
       const res = await getChannelList()
@@ -50,6 +51,7 @@ const Publish = () => {
     } catch (err) {
       message.error(err.message)
     }
+    articleRef.current.resetFields()
   }
   const changeType = (e) => {
     console.log('cacheList', cacheList.current)
@@ -87,6 +89,7 @@ const Publish = () => {
         }
       >
         <Form
+          ref={articleRef}
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 16 }}
           initialValues={{ type: 0 }}

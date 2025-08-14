@@ -23,7 +23,7 @@ const router = createBrowserRouter([
         element: <Publish />,
       },
       {
-        path: 'home',
+        index: true,
         element: <Home />,
       },
     ],
