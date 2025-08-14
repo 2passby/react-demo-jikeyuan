@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-
-const useUserinfoStore = create((set) => ({
+import { devtools } from 'zustand/middleware';
+const useUserinfoStore = create(devtools((set) => ({
   userinfo: {},
   token: localStorage.getItem('TOKEN') || '',
   setUserinfo: (userinfo) => set({ userinfo }),
@@ -12,6 +12,6 @@ const useUserinfoStore = create((set) => ({
     set({ token: '', userinfo: {} })
     localStorage.removeItem('TOKEN')
   },
-}))
+})))
 
 export default useUserinfoStore

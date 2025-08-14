@@ -9,9 +9,7 @@ const Login = () => {
   const navigate = useNavigate()
   const onFinish = async (formdata) => {
     const {
-      data: {
-        data: { token },
-      },
+      data: { token },
     } = await LoginApi({
       mobile: formdata.username,
       code: formdata.password,
