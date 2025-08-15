@@ -12,3 +12,10 @@ export const getArticleList = (data) => {
     },
   })
 }
+
+export const deleteArticle = (target) => {
+  return http({
+    method: 'DELETE',
+    url: `/v1_0/mp/articles/${target}`,
+  })
+}

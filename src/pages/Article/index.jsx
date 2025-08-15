@@ -9,11 +9,16 @@ import {
   Select,
   Table,
   Tag,
+  Space,
+  Popconfirm,
 } from 'antd'
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import useChannel from '@/hooks/useChannel'
 import useArticleList from '@/hooks/useArticleList'
+import { deleteArticle } from '@/apis/article'
 import { useState } from 'react'
+import { message } from 'antd'
 const { Option } = Select
 const { RangePicker } = DatePicker
 
@@ -46,6 +51,13 @@ const Article = () => {
     setFormdata((formdata) => ({
       ...formdata,
       page,
+    }))
+  }
+  const delte = async (data) => {
+    await deleteArticle(data.id)
+    message.success('删除成功')
+    setFormdata((formdata) => ({
+      ...formdata,
     }))
   }
   // 准备列数据
@@ -93,36 +105,24 @@ const Article = () => {
     },
     {
       title: '操作',
-      // render: (data) => {
-      //   return (
-      //     <Space size='middle'>
-      //       <Button type='primary' shape='circle' icon={<EditOutlined />} />
-      //       <Button
-      //         type='primary'
-      //         danger
-      //         shape='circle'
-      //         icon={<DeleteOutlined />}
-      //       />
-      //     </Space>
-      //   )
-      // },
-    },
-  ]
-  // 准备表格body数据
-  const data = [
-    {
-      id: '8218',
-      comment_count: 0,
-      cover: {
-        images: [],
+      render: (_, data) => {
+        return (
+          <Space size='middle'>
+            <Button type='primary' shape='circle' icon={<EditOutlined />} />
+            <Popconfirm title='确认删除吗？' onConfirm={() => delte(data)}>
+              <Button
+                danger
+                type='primary'
+                shape='circle'
+                icon={<DeleteOutlined />}
+              />
+            </Popconfirm>
+          </Space>
+        )
       },
-      like_count: 0,
-      pubdate: '2019-03-11 09:00:00',
-      read_count: 2,
-      status: 2,
-      title: 'wkwebview离线化加载h5资源解决方案',
     },
   ]
+
   return (
     <div>
       <Card
