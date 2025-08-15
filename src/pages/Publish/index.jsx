@@ -14,12 +14,13 @@ import { PlusOutlined } from '@ant-design/icons'
 import { Link, useSearchParams } from 'react-router-dom'
 import './index.scss'
 import { getChannelList } from '@/apis/channel'
+
 import { useEffect, useState, useRef } from 'react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
-import { publishArticle } from '@/apis/article'
+import { publishArticle, getArticleDetail } from '@/apis/article'
 import useChannel from '@/hooks/useChannel'
-import useRebackInfo from '@/hooks/useRebackInfo'
+// import useRebackInfo from '@/hooks/useRebackInfo'
 const { Option } = Select
 
 const Publish = () => {
@@ -29,8 +30,27 @@ const Publish = () => {
   const [params] = useSearchParams()
   let cacheList = useRef([])
   let articleRef = useRef(null)
-  useRebackInfo(params.get('id'), articleRef.current)
+
   const { channelList } = useChannel()
+  useEffect(() => {
+    const id = params.get('id')
+    const Getinfo = async () => {
+      const res = await getArticleDetail(id)
+      console.log('reback-info', res.data)
+      console.log('res.data.cover', res.data.cover.type)
+
+      if (articleRef.current)
+        articleRef.current.setFieldsValue({
+          ...res.data,
+          type: res.data.cover.type,
+        })
+      setImagesList(res.data.cover.images.map((url) => url)) // 封面list
+      setFileList(res.data.cover.images.map((url) => ({ url }))) // 封面list
+      setType(res.data.cover.type)
+      cacheList.current = res.data.cover.images.map((url) => ({ url }))
+    }
+    if (id) Getinfo()
+  }, [articleRef, params])
   const submitForm = async (value) => {
     const { channel_id, content, title } = value
     try {
@@ -66,7 +86,12 @@ const Publish = () => {
     console.log('cacheList', cacheList.current)
     if (info.file.status === 'done') {
       // console.log('info', info)
-      const newimgs = info.fileList.map((item) => item.response.data.url)
+      const newimgs = info.fileList.map((item) => {
+        if (item.response) {
+          return item.response.data.url
+        }
+        return item.url
+      })
 
       setImagesList(newimgs)
       // console.log('上传成功', newimgs)
@@ -79,7 +104,7 @@ const Publish = () => {
           <Breadcrumb
             items={[
               { title: <Link to={'/'}>首页</Link> },
-              { title: '发布文章' },
+              { title: params.get('id') ? '编辑文章' : '发布文章' },
             ]}
           />
         }
@@ -88,7 +113,7 @@ const Publish = () => {
           ref={articleRef}
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 16 }}
-          initialValues={{ type: 0 }}
+          initialValues={{ type: type ? type : 0 }}
           onFinish={submitForm}
         >
           <Form.Item
