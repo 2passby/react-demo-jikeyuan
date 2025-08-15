@@ -11,22 +11,26 @@ import {
   Tag,
 } from 'antd'
 import locale from 'antd/es/date-picker/locale/zh_CN'
-
+import useChannel from '@/hooks/useChannel'
+import useArticleList from '@/hooks/useArticleList'
 const { Option } = Select
 const { RangePicker } = DatePicker
 
 const Article = () => {
+  const { channelList } = useChannel()
+  const { articleList, total } = useArticleList()
+  const img404 = 'src/assets/error.png'
   // 准备列数据
   const columns = [
     {
       title: '封面',
       dataIndex: 'cover',
       width: 120,
-      // render: (cover) => {
-      //   return (
-      //     <img src={cover.images[0] || img404} width={80} height={60} alt='' />
-      //   )
-      // },
+      render: (cover) => {
+        return (
+          <img src={cover.images[0] || img404} width={80} height={60} alt='' />
+        )
+      },
     },
     {
       title: '标题',
@@ -36,7 +40,12 @@ const Article = () => {
     {
       title: '状态',
       dataIndex: 'status',
-      render: (data) => <Tag color='green'>审核通过</Tag>,
+      render: (data) =>
+        data === 1 ? (
+          <Tag color='red'>审核中</Tag>
+        ) : (
+          <Tag color='green'>审核通过</Tag>
+        ),
     },
     {
       title: '发布时间',
@@ -109,13 +118,12 @@ const Article = () => {
           </Form.Item>
 
           <Form.Item label='频道' name='channel_id'>
-            <Select
-              placeholder='请选择文章频道'
-              defaultValue='lucy'
-              style={{ width: 120 }}
-            >
-              <Option value='jack'>Jack</Option>
-              <Option value='lucy'>Lucy</Option>
+            <Select placeholder='请选择文章频道' style={{ width: 160 }}>
+              {channelList.map((item) => (
+                <Option key={item.id} value={item.id}>
+                  {item.name}
+                </Option>
+              ))}
             </Select>
           </Form.Item>
 
@@ -134,8 +142,8 @@ const Article = () => {
       <Card>
         <div>
           {/*        */}
-          <Card title={`根据筛选条件共查询到 count 条结果：`}>
-            <Table rowKey='id' columns={columns} dataSource={data} />
+          <Card title={`根据筛选条件共查询到 ${total} 条结果：`}>
+            <Table rowKey='id' columns={columns} dataSource={articleList} />
           </Card>
         </div>
       </Card>

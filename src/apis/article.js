@@ -1,4 +1,10 @@
-import http from "@/utils/request"
-export const publishArticle = (data)=>{
-    return http.post('/v1_0/mp/articles',data)
+import http from '@/utils/request'
+//发布文章
+export const publishArticle = (data) => {
+  return http.post('/v1_0/mp/articles', data)
+}
+//获取文章列表
+
+export const getArticleList = (data) => {
+  return http.get('/v1_0/mp/articles', data)
 }
