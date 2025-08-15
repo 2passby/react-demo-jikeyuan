@@ -13,13 +13,41 @@ import {
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import useChannel from '@/hooks/useChannel'
 import useArticleList from '@/hooks/useArticleList'
+import { useState } from 'react'
 const { Option } = Select
 const { RangePicker } = DatePicker
 
 const Article = () => {
   const { channelList } = useChannel()
-  const { articleList, total } = useArticleList()
+  const [formdata, setFormdata] = useState({
+    status: '',
+    channel_id: '',
+    begin_pubdate: '',
+    end_pubdate: '',
+    page: '',
+    per_page: '',
+  })
+  const { articleList, total } = useArticleList(formdata)
   const img404 = 'src/assets/error.png'
+  const Formsubmit = (data) => {
+    console.log('data', data)
+    setFormdata((formdata) => ({
+      ...formdata,
+      channel_id: data.channel_id,
+      status: data.status,
+      begin_pubdate: data.date ? data.date[0].format('YYYY-MM-DD') : '',
+      end_pubdate: data.date ? data.date[1].format('YYYY-MM-DD') : '',
+      page: '1',
+      per_page: '10',
+    }))
+  }
+
+  const pageChange = (page) => {
+    setFormdata((formdata) => ({
+      ...formdata,
+      page,
+    }))
+  }
   // 准备列数据
   const columns = [
     {
@@ -108,7 +136,7 @@ const Article = () => {
         }
         style={{ marginBottom: 20 }}
       >
-        <Form initialValues={{ status: '' }}>
+        <Form initialValues={{ status: '' }} onFinish={Formsubmit}>
           <Form.Item label='状态' name='status'>
             <Radio.Group>
               <Radio value={''}>全部</Radio>

@@ -6,5 +6,9 @@ export const publishArticle = (data) => {
 //获取文章列表
 
 export const getArticleList = (data) => {
-  return http.get('/v1_0/mp/articles', data)
+  return http.get('/v1_0/mp/articles', {
+    params: {
+      ...data,
+    },
+  })
 }
