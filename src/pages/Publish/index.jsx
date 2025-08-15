@@ -18,23 +18,16 @@ import { useEffect, useState, useRef } from 'react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
 import { publishArticle } from '@/apis/article'
+import useChannel from '@/hooks/useChannel'
 const { Option } = Select
 
 const Publish = () => {
-  const [channelList, setChannelList] = useState([])
   const [type, setType] = useState(0)
   const [imagesList, setImagesList] = useState([])
   const [fileList, setFileList] = useState([])
   let cacheList = useRef([])
   let articleRef = useRef(null)
-  useEffect(() => {
-    const getchannelInfo = async () => {
-      const res = await getChannelList()
-      console.log('channel', res)
-      setChannelList(res.data.channels)
-    }
-    getchannelInfo()
-  }, [])
+  const { channelList } = useChannel()
   const submitForm = async (value) => {
     const { channel_id, content, title } = value
     try {
