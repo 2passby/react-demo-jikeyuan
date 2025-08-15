@@ -25,3 +25,9 @@ export const deleteArticle = (target) => {
 export const getArticleDetail = (id) => {
   return http.get(`/v1_0/mp/articles/${id}`)
 }
+
+//编辑文章
+
+export const editArticle = (ID, data) => {
+  return http.put(`/v1_0/mp/articles/${ID}`, data)
+}

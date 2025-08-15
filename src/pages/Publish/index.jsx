@@ -18,7 +18,7 @@ import { getChannelList } from '@/apis/channel'
 import { useEffect, useState, useRef } from 'react'
 import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
-import { publishArticle, getArticleDetail } from '@/apis/article'
+import { publishArticle, getArticleDetail, editArticle } from '@/apis/article'
 import useChannel from '@/hooks/useChannel'
 // import useRebackInfo from '@/hooks/useRebackInfo'
 const { Option } = Select
@@ -53,20 +53,40 @@ const Publish = () => {
   }, [articleRef, params])
   const submitForm = async (value) => {
     const { channel_id, content, title } = value
-    try {
-      await publishArticle({
-        title,
-        content,
-        channel_id,
-        cover: {
-          type: type,
-          images: imagesList,
-        },
-      })
-      message.success('发布成功')
-    } catch (err) {
-      message.error(err.message)
+    const id = params.get('id')
+    alert(id)
+    if (!id) {
+      try {
+        await publishArticle({
+          title,
+          content,
+          channel_id,
+          cover: {
+            type: type,
+            images: imagesList,
+          },
+        })
+        message.success('发布成功')
+      } catch (err) {
+        message.error(err.message)
+      }
+    } else {
+      try {
+        await editArticle(id, {
+          title,
+          content,
+          channel_id,
+          cover: {
+            type: type,
+            images: imagesList,
+          },
+        })
+        message.success('修改成功')
+      } catch (err) {
+        message.error(err.message)
+      }
     }
+
     articleRef.current.resetFields()
   }
   const changeType = (e) => {
