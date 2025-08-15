@@ -19,3 +19,9 @@ export const deleteArticle = (target) => {
     url: `/v1_0/mp/articles/${target}`,
   })
 }
+
+// 获取文章详情
+
+export const getArticleDetail = (id) => {
+  return http.get(`/v1_0/mp/articles/${id}`)
+}

@@ -19,10 +19,12 @@ import useArticleList from '@/hooks/useArticleList'
 import { deleteArticle } from '@/apis/article'
 import { useState } from 'react'
 import { message } from 'antd'
+import { useNavigate } from 'react-router-dom'
 const { Option } = Select
 const { RangePicker } = DatePicker
 
 const Article = () => {
+  const navigate = useNavigate()
   const { channelList } = useChannel()
   const [formdata, setFormdata] = useState({
     status: '',
@@ -108,7 +110,12 @@ const Article = () => {
       render: (_, data) => {
         return (
           <Space size='middle'>
-            <Button type='primary' shape='circle' icon={<EditOutlined />} />
+            <Button
+              type='primary'
+              shape='circle'
+              icon={<EditOutlined />}
+              onClick={() => navigate(`/publish?id=${data.id}`)}
+            />
             <Popconfirm title='确认删除吗？' onConfirm={() => delte(data)}>
               <Button
                 danger
